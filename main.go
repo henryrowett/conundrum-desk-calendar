@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"countdown/rounds"
 	"countdown/sms"
 	"fmt"
@@ -8,26 +9,26 @@ import (
 )
 
 func main() {
-	// generate a letters round
+	ctx := context.Background()
+
+	// generate the letters and numbers rounds
 	l := rounds.Letters{}
 	letters := l.Generate()
+
+	// generate the numbers round
+	n := rounds.Numbers{}
+	numbers := n.Generate()
 
 	// generate the conundrum
 	c := rounds.Conundrum{}
 	conundrum := c.Generate()
 
-	// todo - we need to select whether to
-	// use the letters or numbers round.
-	// check the git history for this file.
-	// for the moment we just send the
-	// letters and conundrum round every day.
-
 	// format today and yesterday's puzzles
-	body := fmt.Sprintf("%s%s\n%s", rounds.Title(), rounds.TodayString(letters, conundrum), rounds.YesterdayString(letters, conundrum))
+	body := fmt.Sprintf("%s%s\n%s", rounds.Title(), rounds.TodayString(letters, numbers, conundrum), rounds.YesterdayString(letters, numbers, conundrum))
 
 	// send sms messages
 	a := sms.AWS{}
-	err := a.Send(body)
+	err := a.Send(ctx, body)
 	if err != nil {
 		log.Fatal(err.Error())
 	}

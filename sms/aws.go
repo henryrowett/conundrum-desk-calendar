@@ -1,12 +1,14 @@
 package sms
 
 import (
+	"context"
 	"fmt"
-	"github.com/aws/aws-sdk-go/aws"
-	"github.com/aws/aws-sdk-go/aws/session"
-	"github.com/aws/aws-sdk-go/service/sns"
 	"os"
 	"strings"
+
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/sns"
 )
 
 type AWS struct{}
@@ -18,12 +20,13 @@ type AWS struct{}
 // - AWS_REGION
 // - AWS_SDK_LOAD_CONFIG
 // - AWS_SECRET_ACCESS_KEY
-func (a *AWS) Send(body string) error {
-	sess := session.Must(session.NewSession())
+func (a *AWS) Send(ctx context.Context, body string) error {
+	cfg, err := config.LoadDefaultConfig(ctx, config.WithRegion("eu-west-2"))
+	if err != nil {
+		return err
+	}
 
-	svc := sns.New(sess, &aws.Config{
-		Region: aws.String("eu-west-2"),
-	})
+	svc := sns.NewFromConfig(cfg)
 
 	numbers := strings.Split(os.Getenv("NUMBERS"), ",")
 
@@ -32,12 +35,12 @@ func (a *AWS) Send(body string) error {
 			Message:     aws.String(body),
 			PhoneNumber: aws.String(n),
 		}
-		rsp, err := svc.Publish(req)
+		rsp, err := svc.Publish(ctx, req)
 		if err != nil {
 			return err
 		}
 
-		fmt.Println(rsp.String())
+		fmt.Println(aws.ToString(rsp.MessageId))
 	}
 
 	return nil

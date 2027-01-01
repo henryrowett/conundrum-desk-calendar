@@ -2,6 +2,7 @@ package rounds
 
 import "time"
 
+// mock time.Now() so we can override in tests
 var timeNowF = time.Now()
 
 const (

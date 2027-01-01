@@ -1,5 +1,7 @@
 package sms
 
+import "context"
+
 type SMS interface {
-	Send(body string) error
+	Send(ctx context.Context, body string) error
 }

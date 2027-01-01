@@ -1,19 +1,21 @@
 package sms
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/twilio/twilio-go"
-	twil "github.com/twilio/twilio-go/rest/api/v2010"
 	"os"
 	"strings"
+
+	"github.com/twilio/twilio-go"
+	twil "github.com/twilio/twilio-go/rest/api/v2010"
 )
 
 type Twilio struct{}
 
 // Deprecated
 // migrated sms services to AWS SMS
-func (t *Twilio) Send(body string) error {
+func (t *Twilio) Send(_ context.Context, body string) error {
 	// read token from env
 	authToken := os.Getenv("TWILIO_AUTH_TOKEN")
 	accountSid := os.Getenv("TWILIO_ACCOUNT_SID")

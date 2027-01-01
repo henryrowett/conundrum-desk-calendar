@@ -3,101 +3,121 @@ package rounds
 import (
 	"countdown/utils"
 	"fmt"
-	_ "go/parser"
 	"math/rand"
+	"strconv"
 	"strings"
+	"time"
+)
+
+const (
+	numberLargeCount = 2
+	numberSmallCount = 4
+
+	// targets are three digit numbers, as on the show
+	minTarget = 101
+	maxTarget = 999
 )
 
 type Numbers struct{}
 
 func (n *Numbers) Generate() Result {
 	// generate a pseudo-random seed
-	rand.Seed(int64(timeNowF.YearDay()))
+	r := rand.New(rand.NewSource(int64(day.YearDay())))
 
-	// fetch 2 big and 4 small numbers
-	var numbers []int
-	for i := 1; i <= 4; i++ {
-		numbers = append(numbers, utils.NumberSmallSet[rand.Intn(len(utils.NumberSmallSet))])
-	}
-
-	for i := 1; i <= 2; i++ {
-		numbers = append(numbers, utils.NumberLargeSet[rand.Intn(len(utils.NumberLargeSet))])
-	}
-
-	// randomly arrange the numbers
-	rand.Shuffle(len(numbers), func(i, j int) {
+	// draw the numbers without replacement, this gives large and small numbers to solve with
+	numbers := append(draw(r, utils.NumberLargeSet, numberLargeCount), draw(r, utils.NumberSmallSet, numberSmallCount)...)
+	r.Shuffle(len(numbers), func(i, j int) {
 		numbers[i], numbers[j] = numbers[j], numbers[i]
 	})
 
-	// 5 random operators
-	var operators []string
-	for i := 1; i <= 5; i++ {
-		operators = append(operators, utils.NumberOperators[rand.Intn(len(utils.NumberOperators))])
-	}
-
-	// use a variation of polish notation to apply operators
-	// https://en.wikipedia.org/wiki/Polish_notation
-	// we take the first two number elements and first operator
-	// and calculate the result and append that to then be operated on
-	today, ops := calculate(operators, numbers, []string{})
-	yesterday := fmt.Sprintf("%s %s", strings.Join(ops, ","), strings.Trim(strings.Join(strings.Fields(fmt.Sprint(numbers)), ","), "[]"))
-
-	// re-randomise numbers before sending
-	rand.Shuffle(len(numbers), func(i, j int) {
-		numbers[i], numbers[j] = numbers[j], numbers[i]
-	})
-
-	// return result
-	return Result{
-		Round:     numbersRound,
-		Today:     fmt.Sprintf("%s = %d", strings.Trim(strings.Join(strings.Fields(fmt.Sprint(numbers)), ","), "[]"), today),
-		Yesterday: yesterday,
+	// pick targets until we find one that can be reached - can we optimise here?.
+	// with two large numbers the large majority of targets are reachable (and
+	// (large+large)*small always gives one) so this ends quickly.
+	for {
+		target := minTarget + r.Intn(maxTarget-minTarget+1)
+		if steps, ok := solve(numbers, target); ok {
+			return numbersPuzzle{numbers: numbers, target: target, steps: steps}
+		}
 	}
 }
 
-func calculate(operators []string, numbers []int, ops []string) (int, []string) {
-
-	if len(operators) == 0 {
-		return numbers[0], ops
+// draw picks n distinct elements from the pool at random.
+func draw(r *rand.Rand, pool []int, n int) []int {
+	p := append([]int(nil), pool...)
+	for i := 0; i < n; i++ {
+		j := i + r.Intn(len(p)-i)
+		p[i], p[j] = p[j], p[i]
 	}
+	return p[:n]
+}
 
-	op := operators[0]
-	a := numbers[0]
-	b := numbers[1]
-
-	// initialise the result
-	z := 0
-	switch op {
-	case "+":
-		ops = append(ops, op)
-		z = a + b
-	case "-":
-		ops = append(ops, op)
-		z = a - b
-	case "*":
-		ops = append(ops, op)
-		z = a * b
-	case "/":
-		// we need to check if the two numbers
-		// can divide to give a whole number
-		if a%b != 0 {
-			z = a / b
-			ops = append(ops, op)
-		} else if b%a != 0 {
-			z = b % a
-			ops = append(ops, op)
-		} else {
-			// if not we just add them and store
-			// the operator as a "+"
-			z = a + b
-			ops = append(ops, "+")
+// solve finds a solution using the fewest steps, following the
+// rules of the show: each number may be used at most once and
+// every intermediate result must be a positive whole number.
+func solve(numbers []int, target int) ([]step, bool) {
+	for _, n := range numbers {
+		if n == target {
+			return nil, true
 		}
-
 	}
+	// depth first
+	for depth := 1; depth < len(numbers); depth++ {
+		if steps, ok := search(numbers, target, depth, nil); ok {
+			return steps, true
+		}
+	}
+	return nil, false
+}
 
-	// append the result to the start
-	// of the numbers array
-	r := append([]int{z}, numbers[2:]...)
-	// recursively determine the result
-	return calculate(operators[1:], r, ops)
+func search(numbers []int, target, depth int, steps []step) ([]step, bool) {
+	for i := range numbers {
+		for j := i + 1; j < len(numbers); j++ {
+			a, b := numbers[i], numbers[j]
+			if a < b {
+				a, b = b, a
+			}
+
+			// remaining numbers once a and b are combined
+			rest := make([]int, 0, len(numbers)-1)
+			for k, n := range numbers {
+				if k != i && k != j {
+					rest = append(rest, n)
+				}
+			}
+
+			// for each of the combinations, take them in turn and
+			// do a depth-first search for a solution.
+			for _, s := range combinations(a, b) {
+				next := append(steps[:len(steps):len(steps)], s)
+				// if found, return the result
+				if s.result == target {
+					return next, true
+				}
+				// otherwise continue the search
+				if depth > 1 {
+					if found, ok := search(append(rest, s.result), target, depth-1, next); ok {
+						return found, true
+					}
+				}
+			}
+		}
+	}
+	return nil, false
+}
+
+// combinations returns the useful ways of combining a >= b.
+// subtraction to zero and multiplying or dividing by one are
+// skipped as they never help reach a target.
+func combinations(a, b int) []step {
+	combos := []step{{a: a, b: b, op: '+', result: a + b}}
+	if a > b {
+		combos = append(combos, step{a: a, b: b, op: '-', result: a - b})
+	}
+	if b > 1 {
+		combos = append(combos, step{a: a, b: b, op: '×', result: a * b})
+		if a%b == 0 {
+			combos = append(combos, step{a: a, b: b, op: '÷', result: a / b})
+		}
+	}
+	return combos
 }

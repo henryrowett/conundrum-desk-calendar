@@ -12,7 +12,9 @@ The letters puzzle selects a random word from the set, buffs it with random lett
 
 The conundrum selects a random word from the set and shuffles the letters.
 
-The "randomness" of the word selection is in fact pseudo-random. `randn` is seeded with the year date of the puzzle and therefore the previous days solution can be re-generated simply by using `time.Now().Add(-1*time.Hour*24)` to seed. 
+The numbers round generates 2 large and 4 small numbers and brute-forces using a depth-first search to reach the target. 
+
+The puzzles are pseudo-random. `randn` is seeded with the year date of the puzzle and therefore the previous days solution can be re-generated simply by using `time.Now().Add(-1*time.Hour*24)` to seed. 
 
 ### todo
-- change from numbers to whatsapp groups?
+- change from numbers to whatsapp group

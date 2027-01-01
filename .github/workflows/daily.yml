@@ -3,6 +3,7 @@ name: daily puzzle
 on:
   schedule:
     - cron: "39 6 * * *"
+   workflow_dispatch:
 
 jobs:
   daily:

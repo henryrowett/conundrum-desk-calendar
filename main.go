@@ -4,8 +4,9 @@ import (
 	"context"
 	"countdown/rounds"
 	"countdown/sms"
-	"fmt"
 	"log"
+	"strconv"
+	"time"
 )
 
 func main() {
@@ -23,12 +24,22 @@ func main() {
 	c := rounds.Conundrum{}
 	conundrum := c.Generate()
 
-	// format today and yesterday's puzzles
-	body := fmt.Sprintf("%s%s\n%s", rounds.Title(), rounds.TodayString(letters, numbers, conundrum), rounds.YesterdayString(letters, numbers, conundrum))
+	// the variables of the whatsapp template, in order
+	now := time.Now()
+	params := []string{
+		now.Format("02/01/2006"),
+		strconv.Itoa(now.YearDay()),
+		letters.Today,
+		numbers.Today,
+		conundrum.Today,
+		letters.Yesterday,
+		numbers.Yesterday,
+		conundrum.Yesterday,
+	}
 
-	// send sms messages
-	a := sms.AWS{}
-	err := a.Send(ctx, body)
+	// send whatsapp messages
+	w := sms.WhatsApp{}
+	err := w.Send(ctx, params)
 	if err != nil {
 		log.Fatal(err.Error())
 	}

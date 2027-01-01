@@ -6,6 +6,7 @@ require (
 	github.com/aws/aws-sdk-go-v2 v1.51.5
 	github.com/aws/aws-sdk-go-v2/config v1.34.6
 	github.com/aws/aws-sdk-go-v2/service/sns v1.50.6
+	github.com/aws/aws-sdk-go-v2/service/socialmessaging v1.26.6
 	github.com/stretchr/testify v1.12.1
 	github.com/twilio/twilio-go v1.34.1
 )

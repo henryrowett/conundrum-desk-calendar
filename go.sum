@@ -20,6 +20,8 @@ github.com/aws/aws-sdk-go-v2/service/signin v1.16.6 h1:C7B3EyML45p98loS1LoLPBPy1
 github.com/aws/aws-sdk-go-v2/service/signin v1.16.6/go.mod h1:ZvXt3nJC1oFiHOuMxvpwEozYs8XRzz8v0K8lxGM23aw=
 github.com/aws/aws-sdk-go-v2/service/sns v1.50.6 h1:+dyhYLlPhaIJZjFOE7C/u3JAGy4RwtdJotGuSmzCLoY=
 github.com/aws/aws-sdk-go-v2/service/sns v1.50.6/go.mod h1:ctCbmhMmB+NQg3rW+S1GvdVT3jxkkEy6XcZ1maF7OZ4=
+github.com/aws/aws-sdk-go-v2/service/socialmessaging v1.26.6 h1:XhiAWg3utkQeELdnc5V6O2VMT+pV6EU1IeDFQz2qzyQ=
+github.com/aws/aws-sdk-go-v2/service/socialmessaging v1.26.6/go.mod h1:5KOUFM4iHOpt6BdEW8h7VhsDhV54YYW78kZJ1dS9M1I=
 github.com/aws/aws-sdk-go-v2/service/sso v1.41.6 h1:f4U5kA4NviBqhw5hWWgU+oz/cBRHDFMqEN0appOOZ6k=
 github.com/aws/aws-sdk-go-v2/service/sso v1.41.6/go.mod h1:A4AuZk/sNDnlIhF4UxmCdvlv2IPPQpJJUGUkmW4BPmg=
 github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.6 h1:45VDBRqyflglE2mVWEjF2LMSJLy+8ytAplTzrWJ6u7c=

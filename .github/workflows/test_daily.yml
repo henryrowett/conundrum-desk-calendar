@@ -1,5 +1,7 @@
 name: test daily puzzle
-on: push
+on:
+  push:
+    branches: [main]
 
 jobs:
   test-flow:

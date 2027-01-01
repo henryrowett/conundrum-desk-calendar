@@ -21,6 +21,51 @@ const (
 type Numbers struct{}
 
 func (n *Numbers) Generate() Result {
+	today := numbersFor(timeNowF)
+	yesterday := numbersFor(timeNowF.AddDate(0, 0, -1))
+
+	return Result{
+		Round:     numbersRound,
+		Today:     today.puzzle(),
+		Yesterday: yesterday.solution(),
+	}
+}
+
+type numbersPuzzle struct {
+	numbers []int
+	target  int
+	// steps is a shortest way of reaching the target
+	steps []step
+}
+
+type step struct {
+	a, b, result int
+	op           rune
+}
+
+func (s step) String() string {
+	return fmt.Sprintf("%d%c%d=%d", s.a, s.op, s.b, s.result)
+}
+
+func (p numbersPuzzle) puzzle() string {
+	nums := make([]string, len(p.numbers))
+	for i, n := range p.numbers {
+		nums[i] = strconv.Itoa(n)
+	}
+	return fmt.Sprintf("%s. Target: %d", strings.Join(nums, ", "), p.target)
+}
+
+func (p numbersPuzzle) solution() string {
+	steps := make([]string, len(p.steps))
+	for i, s := range p.steps {
+		steps[i] = s.String()
+	}
+	return strings.Join(steps, ", ")
+}
+
+// numbersFor deterministically generates the numbers puzzle for
+// the given day. the target is guaranteed to be reachable.
+func numbersFor(day time.Time) numbersPuzzle {
 	// generate a pseudo-random seed
 	r := rand.New(rand.NewSource(int64(day.YearDay())))
 

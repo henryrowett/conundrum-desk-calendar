@@ -2,6 +2,7 @@ package sms
 
 import (
 	"context"
+	"countdown/rounds"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -15,13 +16,15 @@ type Twilio struct{}
 
 // Deprecated
 // migrated sms services to AWS SMS
-func (t *Twilio) Send(_ context.Context, body string) error {
+func (t *Twilio) Send(_ context.Context, letters, numbers, conundrum rounds.Result) error {
+	body := smsBody(letters, numbers, conundrum)
+
 	// read token from env
 	authToken := os.Getenv("TWILIO_AUTH_TOKEN")
 	accountSid := os.Getenv("TWILIO_ACCOUNT_SID")
-	numbers := os.Getenv("NUMBERS")
+	recipients := os.Getenv("NUMBERS")
 
-	numbersArray := strings.Split(numbers, ",")
+	numbersArray := strings.Split(recipients, ",")
 
 	client := twilio.NewRestClientWithParams(twilio.ClientParams{
 		Username: accountSid,

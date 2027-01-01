@@ -2,13 +2,16 @@ package sms
 
 import (
 	"context"
+	"countdown/rounds"
 	"encoding/json"
 	"fmt"
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/socialmessaging"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 )
 
 const (
@@ -25,12 +28,25 @@ const (
 type WhatsApp struct{}
 
 // uses aws end user messaging social to send the countdown
-// whatsapp template, filling its variables with params in order.
+// whatsapp template, filling its variables with the puzzles.
 // the following env variables are required to be set
 // - AWS_ACCESS_KEY_ID
 // - AWS_SECRET_ACCESS_KEY
 // - NUMBERS
-func (w *WhatsApp) Send(ctx context.Context, params []string) error {
+func (w *WhatsApp) Send(ctx context.Context, letters, numbers, conundrum rounds.Result) error {
+	// the variables of the whatsapp template, in order
+	now := time.Now()
+	params := []string{
+		now.Format("02/01/2006"),
+		strconv.Itoa(now.YearDay()),
+		letters.Today,
+		numbers.Today,
+		conundrum.Today,
+		letters.Yesterday,
+		numbers.Yesterday,
+		conundrum.Yesterday,
+	}
+
 	cfg, err := config.LoadDefaultConfig(ctx, config.WithRegion("eu-west-2"))
 	if err != nil {
 		return err
@@ -38,9 +54,9 @@ func (w *WhatsApp) Send(ctx context.Context, params []string) error {
 
 	svc := socialmessaging.NewFromConfig(cfg)
 
-	numbers := strings.Split(os.Getenv("NUMBERS"), ",")
+	recipients := strings.Split(os.Getenv("NUMBERS"), ",")
 
-	for _, n := range numbers {
+	for _, n := range recipients {
 		msg, err := templateMessage(n, params)
 		if err != nil {
 			return err

@@ -17,8 +17,9 @@ const (
 	// the approved meta message template and its language
 	whatsAppTemplate = "countdown"
 	whatsAppLanguage = "en_GB"
-	// aws supports meta api version 20 and later
-	metaAPIVersion = "v24.0"
+	// the meta api version used in the aws docs, newer versions
+	// are rejected with "Invalid message version" until aws adopts them
+	metaAPIVersion = "v20.0"
 )
 
 type WhatsApp struct{}

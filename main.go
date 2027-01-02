@@ -23,8 +23,8 @@ func main() {
 	conundrum := c.Generate()
 
 	// send today's puzzles and yesterday's answers,
-	// swap for &sms.WhatsApp{} to send via whatsapp
-	var s sms.SMS = &sms.AWS{}
+	// swap for &sms.AWS{} to send via sms
+	var s sms.SMS = &sms.WhatsApp{}
 	err := s.Send(ctx, letters, numbers, conundrum)
 	if err != nil {
 		log.Fatal(err.Error())
